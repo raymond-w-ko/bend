@@ -15,7 +15,7 @@ lines its run must print, and the gates run on the mini cluster.
                         checked book to BendTT text
     bend2/bendtt.lean   BendTT: the kernel, its claims (no checked def has type
                         Empty, live code halts) and their proofs; --verdict
-                        builds its CLI once, with Lean v4.34.0
+                        builds its CLI once, with Lean v4.35.0
     bend2/base.bend     the base library
     bend2/effs/         IO effect sources per backend; related effects may share
     bend2/pack/         package.json, tsconfig.json, bun.lock

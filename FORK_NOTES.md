@@ -8,9 +8,10 @@ learned doing it, and why the changes would likely not be merged
 upstream as they are. Read them before you rebase the fork, or before
 you send anything upstream.
 
-All changes are in `bend2/base.bend` and `bend2/comp.ts` (the JS emitter
-and its runtime), with a test each in `tests/compile/`. `bend2/bend.ts`
-(the language, human-written) is untouched.
+The language changes are in `bend2/base.bend` and `bend2/comp.ts` (the
+JS emitter and its runtime), with a test each in `tests/compile/`.
+`bend2/bend.ts` (the language, human-written) is untouched. One local
+change is in `bend2/safe.ts` (see "Lean version" below).
 
 ## The changes
 
@@ -60,6 +61,18 @@ and its runtime), with a test each in `tests/compile/`. `bend2/bend.ts`
    `[]`, a tag-only enum value: one object each, not a new one at each
    use. JS never writes into a value of a Bend program, so sharing is
    the same value. (An `Array` is never a field-less constructor.)
+
+5. **Lean version** (`bend2/safe.ts`, `LEAN_VERSION`). `--verdict` builds
+   the BendTT kernel (`bend2/bendtt.lean`) once, with the Lean release
+   that `LEAN_VERSION` names, and refuses any other release. Upstream
+   pins 4.34.0; the fork pins 4.35.0, the Lean on this machine. With
+   Lean 4.35.0, `bendtt.lean` compiles and its proofs check, with no
+   errors and no `sorry` (36 warnings, all of the kind "`constructor`
+   applied ..., but ... also matches the goal"), and the kernel rejects
+   none of `tests/proof`. When upstream changes this line, the merge
+   conflicts: keep the Lean version this machine has. When this
+   machine's Lean changes, change the line again and run a `--verdict`.
+   To use a kernel built some other way, set `$BENDTT` to its path.
 
 On a program whose time goes to such calls, changes 2 to 4 cut the run
 time by about a quarter to a half, and moving its hot records from
