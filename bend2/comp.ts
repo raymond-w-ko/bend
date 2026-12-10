@@ -214,16 +214,16 @@ const OPERATIONS: Record<string, Intr> = Object.setPrototypeOf({
   "String.contains": { JS: "string_contains($0, $1)" },
   "String.eq": { JS: "($0 === $1)" },
   "String.length": { JS: "[...str_out($0)].length" },
-  // a Vec is a JS array, never written in place (C runs Base's defs)
-  "Vec.length": { JS: "$0.length" },
-  "Vec.get": { JS: "($1 < $0.length ? {$: \"Some\", value: $0[$1]}"
+  // a Vect is a JS array, never written in place (C runs Base's defs)
+  "Vect.length": { JS: "$0.length" },
+  "Vect.get": { JS: "($1 < $0.length ? {$: \"Some\", value: $0[$1]}"
     + " : {$: \"None\"})" },
-  "Vec.at": { JS: "($1 < $0.length ? $0[$1] : $2)" },
-  "Vec.set": { JS: "vec_set($0, $1, $2)" },
-  "Vec.push": { JS: "vec_push($0, $1)" },
-  "Vec.take": { JS: "$0.slice(0, $1)" },
-  "Vec.from_list": { JS: "vec_from_list($0)" },
-  "Vec.to_list": { JS: "vec_to_list($0)" },
+  "Vect.at": { JS: "($1 < $0.length ? $0[$1] : $2)" },
+  "Vect.set": { JS: "vec_set($0, $1, $2)" },
+  "Vect.push": { JS: "vec_push($0, $1)" },
+  "Vect.take": { JS: "$0.slice(0, $1)" },
+  "Vect.from_list": { JS: "vec_from_list($0)" },
+  "Vect.to_list": { JS: "vec_to_list($0)" },
   ...Object.fromEntries(Object.entries({
     new: "array_new($0, $1, $2)", set: `(${AT} = $2, $0)`,
     get: `tup_new($0, ${AT})`,
@@ -276,9 +276,9 @@ const OPTIMIZED: Record<Name, Native> = Object.setPrototypeOf({
       cond: "$0 !== \"\"",
     },
   },
-  Vec: {
-    VNil: { intr: "[]", cond: "$0.length === 0" },
-    VCon: {
+  Vect: {
+    VectNil: { intr: "[]", cond: "$0.length === 0" },
+    VectCon: {
       intr: "[$0, ...$1]",
       elim: ["$0[0]", "$0.slice(1)"],
       cond: "$0.length !== 0",
@@ -6257,7 +6257,7 @@ function array_swap(a, i, v) {
   return tup_new(a, old);
 }
 
-// Vec
+// Vect
 // ===
 
 function vec_set(a, i, x) {

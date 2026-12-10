@@ -15,19 +15,27 @@ change is in `bend2/safe.ts` (see "Lean version" below).
 
 ## The changes
 
-1. **`Vec<A>`** (`base.bend`; `comp.ts`: `OPTIMIZED.Vec`, the `vec_*`
+1. **`Vect<A>`** (`base.bend`; `comp.ts`: `OPTIMIZED.Vect`, the `Vect.*`
    operations, `vec_set`/`vec_push`/`vec_from_list`/`vec_to_list` in the
    JS runtime). A list of `Data` that JS keeps as an array. The checker
-   and the proofs see a plain list (`VNil`, `VCon`), and the C lane runs
-   Base's own recursive defs (the operations have no `C` text). In JS,
-   `Vec.length`, `Vec.get` and `Vec.at` take one step, and `Vec.set`,
-   `Vec.push` and `Vec.take` copy the array once. It is never written in
-   place, so unlike `Array` it is `Data`: shared and copied freely, with
-   no linear threading of the owner. A `match` on a `Vec` slices its tail
-   (O(n) a step): walk one by index. Test: `tests/compile/vec_ops.bend`.
+   and the proofs see a plain list (`VectNil`, `VectCon`), and the C lane
+   runs Base's own recursive defs (the operations have no `C` text). In
+   JS, `Vect.length`, `Vect.get` and `Vect.at` take one step, and
+   `Vect.set`, `Vect.push` and `Vect.take` copy the array once. It is
+   never written in place, so unlike `Array` it is `Data`: shared and
+   copied freely, with no linear threading of the owner. A `match` on a
+   `Vect` slices its tail (O(n) a step): walk one by index. Test:
+   `tests/compile/vect_ops.bend`.
 
-   `Vec` is Haskell's immutable `Data.Vector`: O(1) read and length,
-   O(n) copy per write. It is not Agda's length-indexed `Vec n A`.
+   `Vect` is Haskell's immutable `Data.Vector`: O(1) read and length,
+   O(n) copy per write. It is not Idris's length-indexed `Vect n a`, nor
+   Agda's `Vec n A`.
+
+   It was `Vec` (`VNil`, `VCon`) until upstream's own tests declared
+   those names (`tests/check/mutual_type_def.bend`,
+   `tests/compile/vector_boxed_default.bend`). A fork addition to Base
+   never takes a name that upstream code declares or uses: check with
+   `git grep -w` first.
 
    Why not `Array`: `Array` is linear (`Type`), so every read must hand
    the array back (`Array.get` returns a pair), and Bend refuses to
@@ -76,7 +84,7 @@ change is in `bend2/safe.ts` (see "Lean version" below).
 
 On a program whose time goes to such calls, changes 2 to 4 cut the run
 time by about a quarter to a half, and moving its hot records from
-lists to `Vec` cut it by about a further 3 times. Measure your own
+lists to `Vect` cut it by about a further 3 times. Measure your own
 program before and after: the gain depends on its shape.
 
 ## Why upstream would likely refuse them
@@ -101,7 +109,7 @@ program before and after: the gain depends on its shape.
 - **No common-subexpression elimination, no inference** (WONTFIX #812):
   the team prefers that the programmer restructure code. They may say the
   same of picks: "match in a helper instead".
-- **`Vec` adds a type to Base.** Base holds what no library can build. A
+- **`Vect` adds a type to Base.** Base holds what no library can build. A
   list with a native array behind it can only be built in the compiler
   (`OPTIMIZED`), which is an argument for it, but it is also one more
   thing the small team must keep in every lane, and the C lane does not
@@ -169,9 +177,9 @@ What did not help, so it is not tried again:
 The tests run on upstream's cluster of Mac minis (`gates/test.ts`), in
 four lanes: check, interpreter, JS and C. Locally, in WSL:
 
-    bun bend2/main.ts tests/compile/vec_ops.bend         # check and run
-    bun bend2/main.ts tests/compile/vec_ops.bend -o t.js && bun t.js
-    bun bend2/main.ts tests/compile/vec_ops.bend -o t.c
+    bun bend2/main.ts tests/compile/vect_ops.bend        # check and run
+    bun bend2/main.ts tests/compile/vect_ops.bend -o t.js && bun t.js
+    bun bend2/main.ts tests/compile/vect_ops.bend -o t.c
     gcc -std=gnu11 -O2 t.c -lpthread -lm -o t && ./t   # clang lacks
                                                        # headers here
 
@@ -184,4 +192,4 @@ When upstream changes `comp.ts`, the fork's hunks are small and local:
 the `OPERATIONS` and `OPTIMIZED` entries, the helpers before
 `term_spine`, `loop_of`'s walk, the top of `js_call` and of `js_func`,
 `js_tag`'s neighbours, the `Ctr` case of `js_expr`, `js_lib`'s assembly,
-and the runtime's `// Vec` section.
+and the runtime's `// Vect` section.

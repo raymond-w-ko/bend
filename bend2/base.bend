@@ -78,14 +78,14 @@ type Array<-T: Type> is Type:
   ALeaf{value: T}
   ANode{xs: Array<T>, ys: Array<T>}
 
-# A Vec is a list of Data, and the checker reasons about it as one. JS
-# keeps it as an array: Vec.length, Vec.get and Vec.at take one step,
-# Vec.set and Vec.push copy it once, and it is shared, never written in
-# place, so a Vec is Data. A match on one copies its tail: walk it by
+# A Vect is a list of Data, and the checker reasons about it as one. JS
+# keeps it as an array: Vect.length, Vect.get and Vect.at take one step,
+# Vect.set and Vect.push copy it once, and it is shared, never written in
+# place, so a Vect is Data. A match on one copies its tail: walk it by
 # index.
-type Vec<-A: Data> is Data:
-  VNil{}
-  VCon{head: A, tail: Vec<A>}
+type Vect<-A: Data> is Data:
+  VectNil{}
+  VectCon{head: A, tail: Vect<A>}
 
 type Image is Data:
   Pix{color: U32}
@@ -2992,78 +2992,78 @@ def Array.map.seed(~T: Data, ~U: Data, ~f: T -> U, r: Array<T> & T) -> Array<U>:
 def Array.map(~T: Data, ~U: Data, ~f: T -> U, a: Array<T>) -> Array<U>:
   Array.map.seed(~T, ~U, ~f, Array.get(T, a, 0))
 
-# Vec
+# Vect
 # ---
 # Each def here is also a JS operation (comp.ts), on the array JS keeps.
 
-def Vec.length(-A: Data, xs: Vec<A>) -> Nat:
+def Vect.length(-A: Data, xs: Vect<A>) -> Nat:
   match xs:
-    case VNil{}:
+    case VectNil{}:
       0n
-    case VCon{h, t}:
-      1n+Vec.length(A, t)
+    case VectCon{h, t}:
+      1n+Vect.length(A, t)
 
 # The item at n, if there is one.
-def Vec.get(-A: Data, xs: Vec<A>, n: Nat) -> Maybe<&2, A>:
+def Vect.get(-A: Data, xs: Vect<A>, n: Nat) -> Maybe<&2, A>:
   match xs n:
-    case VNil{} _:
+    case VectNil{} _:
       None{}
-    case VCon{h, t} 0n:
+    case VectCon{h, t} 0n:
       Some{h}
-    case VCon{h, t} 1n+p:
-      Vec.get(A, t, p)
+    case VectCon{h, t} 1n+p:
+      Vect.get(A, t, p)
 
 # The item at n, or d past the end.
-def Vec.at(-A: Data, xs: Vec<A>, n: Nat, d: A) -> A:
+def Vect.at(-A: Data, xs: Vect<A>, n: Nat, d: A) -> A:
   match xs n:
-    case VNil{} _:
+    case VectNil{} _:
       d
-    case VCon{h, t} 0n:
+    case VectCon{h, t} 0n:
       h
-    case VCon{h, t} 1n+p:
-      Vec.at(A, t, p, d)
+    case VectCon{h, t} 1n+p:
+      Vect.at(A, t, p, d)
 
-# x in place of the item at n; past the end, the same Vec.
-def Vec.set(-A: Data, xs: Vec<A>, n: Nat, x: A) -> Vec<A>:
+# x in place of the item at n; past the end, the same Vect.
+def Vect.set(-A: Data, xs: Vect<A>, n: Nat, x: A) -> Vect<A>:
   match xs n:
-    case VNil{} _:
-      VNil{}
-    case VCon{h, t} 0n:
-      VCon{x, t}
-    case VCon{h, t} 1n+p:
-      VCon{h, Vec.set(A, t, p, x)}
+    case VectNil{} _:
+      VectNil{}
+    case VectCon{h, t} 0n:
+      VectCon{x, t}
+    case VectCon{h, t} 1n+p:
+      VectCon{h, Vect.set(A, t, p, x)}
 
 # x after the last item.
-def Vec.push(-A: Data, xs: Vec<A>, x: A) -> Vec<A>:
+def Vect.push(-A: Data, xs: Vect<A>, x: A) -> Vect<A>:
   match xs:
-    case VNil{}:
-      VCon{x, VNil{}}
-    case VCon{h, t}:
-      VCon{h, Vec.push(A, t, x)}
+    case VectNil{}:
+      VectCon{x, VectNil{}}
+    case VectCon{h, t}:
+      VectCon{h, Vect.push(A, t, x)}
 
 # The first n items.
-def Vec.take(-A: Data, xs: Vec<A>, n: Nat) -> Vec<A>:
+def Vect.take(-A: Data, xs: Vect<A>, n: Nat) -> Vect<A>:
   match xs n:
-    case VNil{} _:
-      VNil{}
-    case VCon{h, t} 0n:
-      VNil{}
-    case VCon{h, t} 1n+p:
-      VCon{h, Vec.take(A, t, p)}
+    case VectNil{} _:
+      VectNil{}
+    case VectCon{h, t} 0n:
+      VectNil{}
+    case VectCon{h, t} 1n+p:
+      VectCon{h, Vect.take(A, t, p)}
 
-def Vec.from_list(-A: Data, xs: List<&2, A>) -> Vec<A>:
+def Vect.from_list(-A: Data, xs: List<&2, A>) -> Vect<A>:
   match xs:
     case []:
-      VNil{}
+      VectNil{}
     case h <> t:
-      VCon{h, Vec.from_list(A, t)}
+      VectCon{h, Vect.from_list(A, t)}
 
-def Vec.to_list(-A: Data, xs: Vec<A>) -> List<&2, A>:
+def Vect.to_list(-A: Data, xs: Vect<A>) -> List<&2, A>:
   match xs:
-    case VNil{}:
+    case VectNil{}:
       []
-    case VCon{h, t}:
-      h <> Vec.to_list(A, t)
+    case VectCon{h, t}:
+      h <> Vect.to_list(A, t)
 
 # Map
 # ---
